@@ -122,7 +122,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--yes", action="store_true", help="required (or a typed confirmation): the printer will move")
 
     for name, help_ in (("pause", "pause the running print"), ("resume", "resume a paused print"),
-                        ("stop", "stop (cancel) the current print")):
+                        ("stop", "stop (cancel) the current print"),
+                        ("ready", "mark the printer READY: you confirm the bed is empty and clean")):
         p = add(name, help_)
         p.add_argument("printer")
         p.add_argument("--dry-run", action="store_true", help="show the exact request and send nothing")
@@ -330,7 +331,7 @@ def _dispatch(args: argparse.Namespace, tx: Transport, log: Any, vlog: Any) -> i
         plan = api.plan_print(c, printer, args.file, args.destination)
     else:
         plan = api.plan_command(printer, {"pause": "PAUSE_PRINT", "resume": "RESUME_PRINT",
-                                          "stop": "STOP_PRINT"}[cmd])
+                                          "stop": "STOP_PRINT", "ready": "SET_PRINTER_READY"}[cmd])
 
     if args.dry_run:
         json.dump(plan.describe(c), sys.stdout, indent=2, default=str)

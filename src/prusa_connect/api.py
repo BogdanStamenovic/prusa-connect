@@ -33,6 +33,9 @@ COMMAND_STATES: dict[str, tuple[str, ...]] = {
     "PAUSE_PRINT": ("PRINTING",),
     "RESUME_PRINT": ("PAUSED",),
     "STOP_PRINT": ("PRINTING", "PAUSED", "ATTENTION"),
+    # The human's --yes here is the "bed is empty and clean" confirmation that
+    # READY stands for; print still refuses anything that is not READY.
+    "SET_PRINTER_READY": ("IDLE", "FINISHED", "STOPPED"),
 }
 
 # Starting a print is allowed only from READY: in Connect that state means a

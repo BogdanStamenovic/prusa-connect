@@ -171,7 +171,8 @@ def test_upload_rejects_non_gcode(run: Any, fake: FakeConnect, tmp_path: Path) -
 
 @pytest.mark.parametrize("cmd,state,command", [("pause", "PRINTING", "PAUSE_PRINT"),
                                                ("resume", "PAUSED", "RESUME_PRINT"),
-                                               ("stop", "PRINTING", "STOP_PRINT")])
+                                               ("stop", "PRINTING", "STOP_PRINT"),
+                                               ("ready", "FINISHED", "SET_PRINTER_READY")])
 def test_control_commands(run: Any, fake: FakeConnect, cmd: str, state: str, command: str) -> None:
     fake.printer["connect_state"] = state
     code, out, _ = run(cmd, "Core One", "--dry-run")
@@ -185,6 +186,12 @@ def test_control_commands(run: Any, fake: FakeConnect, cmd: str, state: str, com
 def test_control_wrong_state_refused(run: Any, fake: FakeConnect) -> None:
     code, _, err = run("pause", "Core One", "--yes")
     assert code == 1 and "PAUSE_PRINT needs PRINTING" in err and fake.writes() == []
+
+
+def test_ready_refused_while_printing(run: Any, fake: FakeConnect) -> None:
+    fake.printer["connect_state"] = "PRINTING"
+    code, _, err = run("ready", "Core One", "--yes")
+    assert code == 1 and "SET_PRINTER_READY needs" in err and fake.writes() == []
 
 
 def test_control_needs_yes_without_tty(run: Any, fake: FakeConnect, no_tty: None) -> None:

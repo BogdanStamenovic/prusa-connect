@@ -66,6 +66,7 @@ bash deploy/setup.sh            # or: python3 -m venv .venv && .venv/bin/pip ins
 | `upload FILE PRINTER` | copy a `.gcode`/`.bgcode` to the printer, does not start it | file only |
 | `print FILE PRINTER --yes` | local file: upload, then put it first in the queue. Printer path (`/usb/x.bgcode`): `START_PRINT` | **yes** |
 | `pause` / `resume` / `stop PRINTER --yes` | `PAUSE_PRINT` / `RESUME_PRINT` / `STOP_PRINT` | **yes** |
+| `ready PRINTER --yes` | `SET_PRINTER_READY` (from IDLE, FINISHED or STOPPED) | **yes** |
 
 `PRINTER` is a name, UUID or serial, case-insensitive; a unique substring of the name works. It
 may be left out of read commands when the account has one printer. Write commands require it.
@@ -76,7 +77,9 @@ Global flags: `--json` (raw JSON on stdout), `-v`, `-q`, `--version`.
 
 - **`print` refuses unless the printer is `READY`.** In Connect, READY means a human confirmed
   the bed is clear ("Set ready" in Connect, or on the printer). IDLE, FINISHED and STOPPED are
-  refused because the last part may still be on the plate. The tool never sends `set_ready`.
+  refused because the last part may still be on the plate. `ready PRINTER --yes` sends
+  `SET_PRINTER_READY`; the `--yes` is your statement that the bed is empty and clean, so an
+  agent runs it only after a human said so. `print` itself never sets READY.
 - `pause` needs PRINTING, `resume` needs PAUSED, `stop` needs PRINTING, PAUSED or ATTENTION.
 - Anything that moves the printer (`print`, `pause`, `resume`, `stop`) needs `--yes`, or a typed
   `yes` on a terminal. With no terminal and no `--yes` it exits 2 and sends nothing.
@@ -123,12 +126,12 @@ prusa-connect pause "Core One" --yes
 - **Undocumented API.** Field names (`connect_state`, `job_info.time_remaining`, ...) were taken
   from PrusaSlicer source and community clients. A rename shows up as missing values or a clear
   "API changed" error, not a silent wrong action.
-- **Write paths have never been run against a real printer.** They are covered by unit tests
-  against a fake HTTP layer only, by design (nothing was to be sent to the printer while this
-  was built). The `print` path for a local file (upload, then queue position 0) relies on Connect
-  starting the queue head on a READY printer once the transfer finishes. That is untested.
+- **Write paths: what has run for real (2026-11-03, MK4S).** `upload`, `ready`, `print` of a
+  local file (upload, then queue position 0; Connect started it on the READY printer), `resume`
+  and `stop` all worked against the real printer. `pause` has only been tested against the fake
+  HTTP layer.
 - No camera snapshots, no firmware updates, no queue editing, no file deletion, no G-code
-  commands, no setting the printer READY. Those are deliberately left out.
+  commands. Those are deliberately left out.
 - No password login: the password never passes through this tool.
 - Linux and macOS only (`fcntl` locking).
 
