@@ -15,3 +15,6 @@ install:
   update: [bash deploy/update.sh]
   remove: [bash deploy/remove.sh]
 command: .venv/bin/prusa-connect
+
+dependencies:
+  - python
